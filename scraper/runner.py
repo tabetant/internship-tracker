@@ -1,15 +1,13 @@
 """
 Scraper runner — CLI entry point for invoking individual scrapers.
 
-NOTE: Pipeline orchestration has moved to the coordinator agent
-(.claude/agents/coordinator.md). This file is kept because agents
-shell out to it as a fallback (e.g. for Workday Playwright scraping):
-    python -m scraper.runner --source workday --dry-run
+This module is the canonical scrape interface. The orchestrator
+(agents/coordinator.py) shells out here for each source.
 
 Usage:
-    python -m scraper.runner            # run all scrapers
-    python -m scraper.runner --source linkedin,greenhouse
-    python -m scraper.runner --dry-run  # print without saving
+    python -m scraper.runner                                    # run all scrapers
+    python -m scraper.runner --source greenhouse,yc             # specific sources
+    python -m scraper.runner --source workday --dry-run         # print without saving
 """
 from __future__ import annotations
 
@@ -31,18 +29,15 @@ def _register():
     """Import scrapers lazily so missing deps don't crash unrelated sources."""
     global SOURCES
     from scraper import (
-        linkedin, indeed, greenhouse, lever, workday, yc, clnx,
+        greenhouse, lever, workday, yc,
         github_md, apple, google, microsoft_careers, meta, pwc, deloitte, ey,
     )
     SOURCES = {
         # Existing aggregators
-        "linkedin":          linkedin.scrape,
-        "indeed":            indeed.scrape,
         "greenhouse":        greenhouse.scrape,
         "lever":              lever.scrape,
         "workday":            workday.scrape,
         "yc":                  yc.scrape,
-        "clnx":                clnx.scrape,
         # Curated GitHub awesome-list (non-priority)
         "github_md":           github_md.scrape,
         # Priority bespoke portals
